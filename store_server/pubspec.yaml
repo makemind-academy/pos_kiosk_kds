@@ -1,0 +1,13 @@
+name: store_server
+description: One MCP server that serves a different screen to each device that connects — kiosk, POS, kitchen display.
+version: 1.0.0
+publish_to: 'none'
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  mcp_server: ^2.1.1
+
+dev_dependencies:
+  lints: ^3.0.0

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "1.0.0",
+  "manifest": {
+    "id": "com.milllane.store",
+    "name": "Mill Lane Coffee — store",
+    "version": "1.0.0",
+    "schemaVersion": "1.0.0",
+    "type": "application",
+    "entryPoint": "ui.app",
+    "description": "Ordering, counter and kitchen for one shop.",
+    "provider": "Mill Lane Coffee",
+    "license": "MIT",
+    "category": "business",
+    "tags": ["pos", "kiosk", "kds"],
+    "publisher": {"name": "Mill Lane Coffee"}
+  }
+}
