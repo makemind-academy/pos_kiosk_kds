@@ -38,6 +38,7 @@ ap.register_server("com.makemind.sample.pos", "Mill Lane Coffee", cwd=SERVER)
 ap.restart()
 ap.open_server("com.makemind.sample.pos")
 ap.wait_text("Add")
+ap.wait_text("$0.00")                     # the menu and basket come from the server a moment later
 ap.shot(f"{CAP}/01_kiosk_idle.png")
 ap.tap("Add")                              # Flat White
 ap.wait_text("Order #101 placed")

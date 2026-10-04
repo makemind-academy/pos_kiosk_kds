@@ -48,8 +48,6 @@ const Map<String, dynamic> _storeTheme = {
     'onSurface': '#0e1b2a',
     'surfaceContainerHighest': '#f5f6f8',
     'onSurfaceVariant': '#8a97a2',
-    
-    
     'outline': '#e6e9ee',
     'outlineVariant': '#eef1f4',
     'error': '#b3261e',
@@ -60,11 +58,22 @@ const Map<String, dynamic> _storeTheme = {
     'inverseOnSurface': '#e6edf3',
   },
   'spacing': {
-    'xxs': 2, 'xs': 4, 'sm': 8, 'md': 16, 'lg': 24, 'xl': 32, '2xl': 48,
+    'xxs': 2,
+    'xs': 4,
+    'sm': 8,
+    'md': 16,
+    'lg': 24,
+    'xl': 32,
+    '2xl': 48,
   },
   'shape': {
-    'none': 0, 'extraSmall': 4, 'small': 8, 'medium': 12, 'large': 16,
-    'extraLarge': 28, 'full': 999,
+    'none': 0,
+    'extraSmall': 4,
+    'small': 8,
+    'medium': 12,
+    'large': 16,
+    'extraLarge': 28,
+    'full': 999,
   },
   // Spec 5.17 — the faces the screens ask for by name.
   'fonts': {
@@ -173,6 +182,179 @@ const Map<String, dynamic> appInfoDefinition = {
 //
 // Read top to bottom it is: who this is, what you can pick, what you have
 // picked, what it costs. The customer never sees the word "state".
+// One menu cell and one kitchen ticket. Each is drawn by two grids: the
+// wide screen's, and a phone's with fewer, squarer cells.
+const Map<String, dynamic> _menuCard = {
+  'type': 'box',
+  'decoration': {
+    'color': _surface,
+    'borderRadius': 16,
+    'border': {'color': _hair, 'width': 1},
+  },
+  'child': {
+    'type': 'linear',
+    'direction': 'vertical',
+    'alignment': 'stretch',
+    'children': [
+      {
+        // The photograph the shop published, carried in its
+        // bundle. Items it never photographed fall back to their
+        // colour — a menu stays legible without pictures.
+        //
+        // The picture takes the slack rather than a fixed band:
+        // the same menu is shown on a counter tablet and on a
+        // desktop window, and a fixed height turns any cell
+        // shorter than the author guessed into an overflow. The
+        // caption keeps its room; the picture gives.
+        'type': 'expanded',
+        'child': {
+          'type': 'image',
+          'src': '{{item.picture}}',
+          'fit': 'cover',
+          'fallback': {
+            'type': 'box',
+            'decoration': {'color': '{{item.tint}}'},
+          },
+        },
+      },
+      {
+        'type': 'box',
+        'padding': {'left': 14, 'right': 14, 'top': 12, 'bottom': 12},
+        'child': {
+          'type': 'linear',
+          'direction': 'vertical',
+          'gap': 8,
+          'children': [
+            {
+              'type': 'text',
+              'content': '{{item.name}}',
+              'style': {'fontSize': 16, 'fontWeight': 'bold', 'color': _ink},
+            },
+            {
+              'type': 'linear',
+              'direction': 'horizontal',
+              'crossAxisAlignment': 'center',
+              'children': [
+                {
+                  'type': 'text',
+                  'content': '{{item.priceLabel}}',
+                  'style': {'fontSize': 16, 'fontFamily': _mono, 'color': _ink},
+                },
+                {'type': 'spacer'},
+                {
+                  'type': 'button',
+                  'label': 'Add',
+                  'variant': 'filled',
+                  'onTap': {
+                    'type': 'tool',
+                    'tool': 'order.create',
+                    'params': {
+                      'item': '{{item.name}}',
+                      'price': '{{item.price}}',
+                    },
+                  },
+                },
+              ],
+            },
+          ],
+        },
+      },
+    ],
+  },
+};
+
+const Map<String, dynamic> _ticketCard = {
+  'type': 'container',
+  'decoration': {
+    'color': _surface,
+    'borderRadius': 12,
+    'border': {'color': _hair, 'width': 1},
+  },
+  'child': {
+    'type': 'linear',
+    'direction': 'horizontal',
+    'crossAxisAlignment': 'stretch',
+    'children': [
+      {
+        'type': 'box',
+        'width': 8,
+        'decoration': {'color': '{{item.tone}}'},
+      },
+      {
+        'type': 'expanded',
+        'child': {
+          'type': 'box',
+          'padding': {'left': 16, 'right': 14, 'top': 14, 'bottom': 14},
+          'child': {
+            'type': 'linear',
+            'direction': 'vertical',
+            'gap': 6,
+            'children': [
+              {
+                'type': 'linear',
+                'direction': 'horizontal',
+                'crossAxisAlignment': 'center',
+                'children': [
+                  {
+                    'type': 'text',
+                    'content': '#{{item.id}}',
+                    'style': {
+                      'fontSize': 14,
+                      'fontFamily': _mono,
+                      'color': _muted
+                    },
+                  },
+                  {'type': 'spacer'},
+                  {
+                    'type': 'text',
+                    'content': '{{item.waited}}',
+                    'style': {
+                      'fontSize': 16,
+                      'fontFamily': _mono,
+                      'color': '{{item.tone}}'
+                    },
+                  },
+                ],
+              },
+              {
+                'type': 'linear',
+                'direction': 'horizontal',
+                'crossAxisAlignment': 'center',
+                'children': [
+                  {
+                    'type': 'expanded',
+                    'child': {
+                      'type': 'text',
+                      'content': '{{item.item}}',
+                      'style': {
+                        'fontSize': 26,
+                        'fontWeight': 'bold',
+                        'color': _ink
+                      },
+                    },
+                  },
+                  {
+                    'type': 'button',
+                    'label': 'Done',
+                    'variant': 'filled',
+                    // The cook bumps the ticket they finished, so
+                    // the card carries its own id.
+                    'onTap': {
+                      'type': 'tool',
+                      'tool': 'kitchen.done',
+                      'params': {'id': '{{item.id}}'},
+                    },
+                  },
+                ],
+              },
+            ],
+          },
+        },
+      },
+    ],
+  },
+};
+
 // ---------------------------------------------------------------------------
 final Map<String, dynamic> kioskDefinition = {
   'type': 'page',
@@ -256,108 +438,34 @@ final Map<String, dynamic> kioskDefinition = {
             'type': 'box',
             'padding': {'left': 18, 'right': 18, 'top': 14, 'bottom': 14},
             'child': {
-              'type': 'grid',
-              'items': '{{menu}}',
-              'columns': 3,
-              'rowGap': 14,
-              'columnGap': 14,
-              // The caption under a picture has a fixed height (~72) and the
-              // picture takes what is left, so the cell only has to be tall
-              // enough for both. Three columns keep a whole row, button
-              // included, inside a desktop window; a counter tablet shows
-              // the same three narrower.
-              'itemAspectRatio': 1.25,
-              'emptyMessage': 'Nothing in this category today',
-              'itemTemplate': {
-                'type': 'box',
-                'decoration': {
-                  'color': _surface,
-                  'borderRadius': 16,
-                  'border': {'color': _hair, 'width': 1},
-                },
-                'child': {
-                  'type': 'linear',
-                  'direction': 'vertical',
-                  'alignment': 'stretch',
-                  'children': [
-                    {
-                      // The photograph the shop published, carried in its
-                      // bundle. Items it never photographed fall back to their
-                      // colour — a menu stays legible without pictures.
-                      //
-                      // The picture takes the slack rather than a fixed band:
-                      // the same menu is shown on a counter tablet and on a
-                      // desktop window, and a fixed height turns any cell
-                      // shorter than the author guessed into an overflow. The
-                      // caption keeps its room; the picture gives.
-                      'type': 'expanded',
-                      'child': {
-                        'type': 'image',
-                        'src': '{{item.picture}}',
-                        'fit': 'cover',
-                        'fallback': {
-                          'type': 'box',
-                          'decoration': {'color': '{{item.tint}}'},
-                        },
-                      },
-                    },
-                    {
-                      'type': 'box',
-                      'padding': {
-                        'left': 14,
-                        'right': 14,
-                        'top': 12,
-                        'bottom': 12
-                      },
-                      'child': {
-                        'type': 'linear',
-                        'direction': 'vertical',
-                        'gap': 8,
-                        'children': [
-                          {
-                            'type': 'text',
-                            'content': '{{item.name}}',
-                            'style': {
-                              'fontSize': 16,
-                              'fontWeight': 'bold',
-                              'color': _ink
-                            },
-                          },
-                          {
-                            'type': 'linear',
-                            'direction': 'horizontal',
-                            'crossAxisAlignment': 'center',
-                            'children': [
-                              {
-                                'type': 'text',
-                                'content': '{{item.priceLabel}}',
-                                'style': {
-                                  'fontSize': 16,
-                                  'fontFamily': _mono,
-                                  'color': _ink
-                                },
-                              },
-                              {'type': 'spacer'},
-                              {
-                                'type': 'button',
-                                'label': 'Add',
-                                'variant': 'filled',
-                                'onTap': {
-                                  'type': 'tool',
-                                  'tool': 'order.create',
-                                  'params': {
-                                    'item': '{{item.name}}',
-                                    'price': '{{item.price}}',
-                                  },
-                                },
-                              },
-                            ],
-                          },
-                        ],
-                      },
-                    },
-                  ],
-                },
+              'type': 'mediaQuery',
+              'condition': {'minWidth': 600},
+              'then': {
+                'type': 'grid',
+                'items': '{{menu}}',
+                'columns': 3,
+                'rowGap': 14,
+                'columnGap': 14,
+                // The caption under a picture has a fixed height (~72) and the
+                // picture takes what is left, so the cell only has to be tall
+                // enough for both. Three columns keep a whole row, button
+                // included, inside a desktop window; a counter tablet shows
+                // the same three narrower.
+                'itemAspectRatio': 1.25,
+                'emptyMessage': 'Nothing in this category today',
+                'itemTemplate': _menuCard,
+              },
+              // A phone: two across, near square, so the picture keeps its
+              // height above the caption.
+              'else': {
+                'type': 'grid',
+                'items': '{{menu}}',
+                'columns': 2,
+                'rowGap': 14,
+                'columnGap': 14,
+                'itemAspectRatio': 0.95,
+                'emptyMessage': 'Nothing in this category today',
+                'itemTemplate': _menuCard,
               },
             },
           },
@@ -386,7 +494,15 @@ final Map<String, dynamic> kioskDefinition = {
                     'content': '{{openCount}} items',
                     'style': {'fontSize': 13, 'color': _muted},
                   },
-                  {'type': 'text', 'content': '{{openTotalLabel}}', 'style': {'fontSize': 26, 'fontFamily': _mono, 'color': _ink}},
+                  {
+                    'type': 'text',
+                    'content': '{{openTotalLabel}}',
+                    'style': {
+                      'fontSize': 26,
+                      'fontFamily': _mono,
+                      'color': _ink
+                    }
+                  },
                 ],
               },
               {'type': 'spacer'},
@@ -404,478 +520,66 @@ final Map<String, dynamic> kioskDefinition = {
 };
 
 // ---------------------------------------------------------------------------
-// POS — the counter machine, two columns: what is owed, and how it gets paid.
+// POS — the counter machine. On a counter screen two columns: what is owed,
+// and how it gets paid. On a phone the same pieces one under the other, in
+// one scroll — the ticket first, then the keys.
 // ---------------------------------------------------------------------------
-const Map<String, dynamic> posDefinition = {
-  'type': 'page',
-  'metadata': {'title': 'Counter POS'},
-  // Spec §1.5.3 — top-level hook, not wrapped in `lifecycle`.
-  'onInit': {'type': 'tool', 'tool': 'store.sync', 'params': {}},
-  'state': {'initial': _initialState},
-  'content': {
+const Map<String, dynamic> _posTicketHead = {
+  'type': 'linear',
+  'direction': 'horizontal',
+  'crossAxisAlignment': 'center',
+  'children': [
+    {
+      'type': 'text',
+      'content': 'Checkout',
+      'style': {'fontSize': 22, 'fontWeight': 'bold', 'color': _ink},
+    },
+    {'type': 'spacer'},
+    {
+      'type': 'text',
+      'content': 'POS-04 · {{storeName}}',
+      'style': {'fontSize': 12, 'fontFamily': _mono, 'color': _muted},
+    },
+  ],
+};
+
+const Map<String, dynamic> _posTicketLines = {
+  'type': 'list',
+  'items': '{{lines}}',
+  'shrinkWrap': true,
+  'itemSpacing': 8,
+  'emptyMessage': 'No open ticket',
+  'itemTemplate': {
     'type': 'container',
-    'decoration': {'color': _canvas},
+    'padding': {'left': 14, 'right': 14, 'top': 13, 'bottom': 13},
+    'decoration': {
+      'color': _surface,
+      'borderRadius': 10,
+      'border': {'color': _hair, 'width': 1},
+    },
     'child': {
       'type': 'linear',
       'direction': 'horizontal',
+      'crossAxisAlignment': 'center',
       'children': [
-        // Left — the open ticket.
         {
-          'type': 'expanded',
-          'flex': 3,
-          'child': {
-            'type': 'container',
-            'decoration': {'color': _surface},
-            'padding': {'all': 22},
-            'child': {
-              'type': 'linear',
-              'direction': 'vertical',
-              'gap': 14,
-              'children': [
-                {
-                  'type': 'linear',
-                  'direction': 'horizontal',
-                  'crossAxisAlignment': 'center',
-                  'children': [
-                    {
-                      'type': 'text',
-                      'content': 'Checkout',
-                      'style': {
-                        'fontSize': 22,
-                        'fontWeight': 'bold',
-                        'color': _ink
-                      },
-                    },
-                    {'type': 'spacer'},
-                    {
-                      'type': 'text',
-                      'content': 'POS-04 · {{storeName}}',
-                      'style': {
-                        'fontSize': 12,
-                        'fontFamily': _mono,
-                        'color': _muted
-                      },
-                    },
-                  ],
-                },
-                {
-                  'type': 'expanded',
-                  'child': {
-                    'type': 'list',
-                    'items': '{{lines}}',
-                    'shrinkWrap': true,
-                    'itemSpacing': 8,
-                    'emptyMessage': 'No open ticket',
-                    'itemTemplate': {
-                      'type': 'container',
-                      'padding': {
-                        'left': 14,
-                        'right': 14,
-                        'top': 13,
-                        'bottom': 13
-                      },
-                      'decoration': {
-                        'color': _surface,
-                        'borderRadius': 10,
-                        'border': {'color': _hair, 'width': 1},
-                      },
-                      'child': {
-                        'type': 'linear',
-                        'direction': 'horizontal',
-                        'crossAxisAlignment': 'center',
-                        'children': [
-                          {
-                            'type': 'text',
-                            'content': '{{item.item}}',
-                            'style': {'fontSize': 15, 'color': _ink},
-                          },
-                          {'type': 'spacer'},
-                          {
-                            'type': 'text',
-                            'content': '#{{item.id}}',
-                            'style': {
-                              'fontSize': 12,
-                              'fontFamily': _mono,
-                              'color': _muted
-                            },
-                          },
-                          {
-                            'type': 'container',
-                            'padding': {'left': 16},
-                            'child': {'type': 'text', 'content': '{{item.priceLabel}}', 'style': {'fontSize': 15, 'fontFamily': _mono, 'color': _ink}},
-                          },
-                        ],
-                      },
-                    },
-                  },
-                },
-                {
-                  'type': 'linear',
-                  'direction': 'horizontal',
-                  'crossAxisAlignment': 'end',
-                  'children': [
-                    {
-                      'type': 'text',
-                      'content': 'Total',
-                      'style': {'fontSize': 14, 'color': _muted},
-                    },
-                    {'type': 'spacer'},
-                    {'type': 'text', 'content': '{{openTotalLabel}}', 'style': {'fontSize': 34, 'fontFamily': _mono, 'color': _ink}},
-                  ],
-                },
-              ],
-            },
-          },
+          'type': 'text',
+          'content': '{{item.item}}',
+          'style': {'fontSize': 15, 'color': _ink},
         },
-        // Right — tender. The card rail is a separate box on purpose: nothing
-        // in this column knows a card number.
+        {'type': 'spacer'},
         {
-          'type': 'expanded',
-          'flex': 2,
+          'type': 'text',
+          'content': '#{{item.id}}',
+          'style': {'fontSize': 12, 'fontFamily': _mono, 'color': _muted},
+        },
+        {
+          'type': 'container',
+          'padding': {'left': 16},
           'child': {
-            'type': 'container',
-            'padding': {'all': 22},
-            'child': {
-              'type': 'linear',
-              'direction': 'vertical',
-              'gap': 14,
-              'children': [
-                // What is owed, said once and large. A till's right column is
-                // read in one glance while the customer is already reaching
-                // for a card, so the number comes before the keys.
-                {
-                  'type': 'container',
-                  'padding': {'all': 18},
-                  'decoration': {
-                    'color': _surface,
-                    'borderRadius': 14,
-                    'border': {'color': _hair, 'width': 1},
-                  },
-                  'child': {
-                    'type': 'linear',
-                    'direction': 'vertical',
-                    'gap': 6,
-                    'children': [
-                      {
-                        'type': 'linear',
-                        'direction': 'horizontal',
-                        'crossAxisAlignment': 'center',
-                        'children': [
-                          {
-                            'type': 'text',
-                            'content': 'AMOUNT DUE',
-                            'style': {
-                              'fontSize': 11,
-                              'color': _muted,
-                              'letterSpacing': 1.6
-                            },
-                          },
-                          {'type': 'spacer'},
-                          {
-                            'type': 'text',
-                            'content': '{{openCount}} items',
-                            'style': {'fontSize': 12, 'color': _muted},
-                          },
-                        ],
-                      },
-                      {
-                        'type': 'text',
-                        'content': '{{openTotalLabel}}',
-                        'style': {
-                          'fontSize': 40,
-                          'fontFamily': _mono,
-                          'color': _ink
-                        },
-                      },
-                    ],
-                  },
-                },
-                {
-                  'type': 'text',
-                  'content': 'TENDER',
-                  'style': {
-                    'fontSize': 11,
-                    'color': _muted,
-                    'letterSpacing': 1.6
-                  },
-                },
-                // The tender keys. Three keys rather than one Pay button
-                // because the choice decides whether certified hardware is
-                // involved at all: card and split go out to the terminal, cash
-                // never leaves the shop's own process.
-                {
-                  'type': 'linear',
-                  'direction': 'horizontal',
-                  'gap': 10,
-                  'children': [
-                    {
-                      'type': 'expanded',
-                      'child': {
-                        'type': 'button',
-                        'label': 'Card',
-                        // Spec: `filled` takes the theme's primary. Naming
-                        // colours on the button is outside the spec and
-                        // stopped resolving once they were theme bindings
-                        // rather than literals.
-                        'variant': 'filled',
-                        'onTap': {
-                          'type': 'tool',
-                          'tool': 'payment.charge',
-                          'params': {'method': 'card'},
-                        },
-                      },
-                    },
-                    {
-                      'type': 'expanded',
-                      'child': {
-                        'type': 'button',
-                        'label': 'Cash',
-                        'variant': 'outlined',
-                        'onTap': {
-                          'type': 'tool',
-                          'tool': 'payment.charge',
-                          'params': {'method': 'cash'},
-                        },
-                      },
-                    },
-                    {
-                      'type': 'expanded',
-                      'child': {
-                        'type': 'button',
-                        'label': 'Split',
-                        'variant': 'outlined',
-                        'onTap': {
-                          'type': 'tool',
-                          'tool': 'payment.charge',
-                          'params': {'method': 'split'},
-                        },
-                      },
-                    },
-                  ],
-                },
-                // The terminal's own account of itself. Every line here came
-                // back over the adapter link; none of it is this screen's
-                // opinion of what probably happened.
-                {
-                  'type': 'container',
-                  'padding': {'all': 16},
-                  'decoration': {
-                    'color': _surface,
-                    'borderRadius': 12,
-                    'border': {'color': _hair, 'width': 1},
-                  },
-                  'child': {
-                    'type': 'linear',
-                    'direction': 'vertical',
-                    'gap': 10,
-                    'children': [
-                      {
-                        'type': 'linear',
-                        'direction': 'horizontal',
-                        'crossAxisAlignment': 'center',
-                        'children': [
-                          {
-                            'type': 'text',
-                            'content': 'TERMINAL',
-                            'style': {
-                              'fontSize': 11,
-                              'color': _muted,
-                              'letterSpacing': 1.6
-                            },
-                          },
-                          {'type': 'spacer'},
-                          {
-                            'type': 'text',
-                            'content': '{{terminal}}',
-                            'style': {'fontSize': 13, 'color': _ink},
-                          },
-                        ],
-                      },
-                      {
-                        'type': 'linear',
-                        'direction': 'horizontal',
-                        'crossAxisAlignment': 'center',
-                        'children': [
-                          {
-                            'type': 'text',
-                            'content': 'Last approval',
-                            'style': {'fontSize': 12, 'color': _muted},
-                          },
-                          {'type': 'spacer'},
-                          {
-                            'type': 'text',
-                            'content': '{{lastApproval}}',
-                            'style': {
-                              'fontSize': 13,
-                              'fontFamily': _mono,
-                              'color': _ink
-                            },
-                          },
-                        ],
-                      },
-                      {
-                        'type': 'linear',
-                        'direction': 'horizontal',
-                        'crossAxisAlignment': 'center',
-                        'children': [
-                          {
-                            'type': 'text',
-                            'content': 'Tendered as',
-                            'style': {'fontSize': 12, 'color': _muted},
-                          },
-                          {'type': 'spacer'},
-                          {
-                            'type': 'text',
-                            'content': '{{lastMethod}}',
-                            'style': {'fontSize': 13, 'color': _ink},
-                          },
-                        ],
-                      },
-                      {
-                        'type': 'linear',
-                        'direction': 'horizontal',
-                        'crossAxisAlignment': 'center',
-                        'children': [
-                          {
-                            'type': 'text',
-                            'content': 'Round trip',
-                            'style': {'fontSize': 12, 'color': _muted},
-                          },
-                          {'type': 'spacer'},
-                          {
-                            'type': 'text',
-                            'content': '{{lastRoundTripLabel}}',
-                            'style': {
-                              'fontSize': 13,
-                              'fontFamily': _mono,
-                              'color': _muted
-                            },
-                          },
-                        ],
-                      },
-                    ],
-                  },
-                },
-                // The day so far. A till that shows only the ticket in front of
-                // it is a demo; the person standing at one is also answering
-                // "how are we doing today", and the shop already knows —
-                // takings, tickets closed, average ticket, all totalled by the
-                // server that took them.
-                {
-                  'type': 'container',
-                  'padding': {'all': 16},
-                  'decoration': {
-                    'color': _surface,
-                    'borderRadius': 12,
-                    'border': {'color': _hair, 'width': 1},
-                  },
-                  'child': {
-                    'type': 'linear',
-                    'direction': 'vertical',
-                    'gap': 10,
-                    'children': [
-                      {
-                        'type': 'text',
-                        'content': 'TODAY',
-                        'style': {
-                          'fontSize': 11,
-                          'color': _muted,
-                          'letterSpacing': 1.6
-                        },
-                      },
-                      {
-                        'type': 'linear',
-                        'direction': 'horizontal',
-                        'crossAxisAlignment': 'center',
-                        'children': [
-                          {
-                            'type': 'text',
-                            'content': 'Takings',
-                            'style': {'fontSize': 12, 'color': _muted},
-                          },
-                          {'type': 'spacer'},
-                          {
-                            'type': 'text',
-                            'content': '{{salesTotalLabel}}',
-                            'style': {
-                              'fontSize': 16,
-                              'fontFamily': _mono,
-                              'color': _ink
-                            },
-                          },
-                        ],
-                      },
-                      {
-                        'type': 'linear',
-                        'direction': 'horizontal',
-                        'crossAxisAlignment': 'center',
-                        'children': [
-                          {
-                            'type': 'text',
-                            'content': 'Tickets closed',
-                            'style': {'fontSize': 12, 'color': _muted},
-                          },
-                          {'type': 'spacer'},
-                          {
-                            'type': 'text',
-                            'content': '{{ticketsClosed}}',
-                            'style': {
-                              'fontSize': 13,
-                              'fontFamily': _mono,
-                              'color': _ink
-                            },
-                          },
-                        ],
-                      },
-                      {
-                        'type': 'linear',
-                        'direction': 'horizontal',
-                        'crossAxisAlignment': 'center',
-                        'children': [
-                          {
-                            'type': 'text',
-                            'content': 'Average ticket',
-                            'style': {'fontSize': 12, 'color': _muted},
-                          },
-                          {'type': 'spacer'},
-                          {
-                            'type': 'text',
-                            'content': '{{avgTicketLabel}}',
-                            'style': {
-                              'fontSize': 13,
-                              'fontFamily': _mono,
-                              'color': _muted
-                            },
-                          },
-                        ],
-                      },
-                    ],
-                  },
-                },
-                {'type': 'spacer'},
-                {
-                  'type': 'text',
-                  'content': '{{notice}}',
-                  'style': {'fontSize': 13, 'color': _warn},
-                },
-                {
-                  'type': 'button',
-                  'label': 'Terminal status',
-                  'variant': 'text',
-                  'onTap': {
-                    'type': 'tool',
-                    'tool': 'terminal.check',
-                    'params': {}
-                  },
-                },
-                {
-                  'type': 'text',
-                  'content':
-                      'Card data and approval stay inside the terminal.',
-                  'style': {'fontSize': 11, 'color': _muted},
-                },
-              ],
-            },
+            'type': 'text',
+            'content': '{{item.priceLabel}}',
+            'style': {'fontSize': 15, 'fontFamily': _mono, 'color': _ink}
           },
         },
       ],
@@ -883,9 +587,463 @@ const Map<String, dynamic> posDefinition = {
   },
 };
 
+const Map<String, dynamic> _posTicketTotal = {
+  'type': 'linear',
+  'direction': 'horizontal',
+  'crossAxisAlignment': 'end',
+  'children': [
+    {
+      'type': 'text',
+      'content': 'Total',
+      'style': {'fontSize': 14, 'color': _muted},
+    },
+    {'type': 'spacer'},
+    {
+      'type': 'text',
+      'content': '{{openTotalLabel}}',
+      'style': {'fontSize': 34, 'fontFamily': _mono, 'color': _ink}
+    },
+  ],
+};
+
+// Right — tender. The card rail is a separate box on purpose: nothing in this
+// column knows a card number.
+const List<Map<String, dynamic>> _posTenderCards = [
+  // What is owed, said once and large. A till's right column is
+  // read in one glance while the customer is already reaching
+  // for a card, so the number comes before the keys.
+  {
+    'type': 'container',
+    'padding': {'all': 18},
+    'decoration': {
+      'color': _surface,
+      'borderRadius': 14,
+      'border': {'color': _hair, 'width': 1},
+    },
+    'child': {
+      'type': 'linear',
+      'direction': 'vertical',
+      'gap': 6,
+      'children': [
+        {
+          'type': 'linear',
+          'direction': 'horizontal',
+          'crossAxisAlignment': 'center',
+          'children': [
+            {
+              'type': 'text',
+              'content': 'AMOUNT DUE',
+              'style': {'fontSize': 11, 'color': _muted, 'letterSpacing': 1.6},
+            },
+            {'type': 'spacer'},
+            {
+              'type': 'text',
+              'content': '{{openCount}} items',
+              'style': {'fontSize': 12, 'color': _muted},
+            },
+          ],
+        },
+        {
+          'type': 'text',
+          'content': '{{openTotalLabel}}',
+          'style': {'fontSize': 40, 'fontFamily': _mono, 'color': _ink},
+        },
+      ],
+    },
+  },
+  {
+    'type': 'text',
+    'content': 'TENDER',
+    'style': {'fontSize': 11, 'color': _muted, 'letterSpacing': 1.6},
+  },
+  // The tender keys. Three keys rather than one Pay button
+  // because the choice decides whether certified hardware is
+  // involved at all: card and split go out to the terminal, cash
+  // never leaves the shop's own process.
+  {
+    'type': 'linear',
+    'direction': 'horizontal',
+    'gap': 10,
+    'children': [
+      {
+        'type': 'expanded',
+        'child': {
+          'type': 'button',
+          'label': 'Card',
+          // Spec: `filled` takes the theme's primary. Naming
+          // colours on the button is outside the spec and
+          // stopped resolving once they were theme bindings
+          // rather than literals.
+          'variant': 'filled',
+          'onTap': {
+            'type': 'tool',
+            'tool': 'payment.charge',
+            'params': {'method': 'card'},
+          },
+        },
+      },
+      {
+        'type': 'expanded',
+        'child': {
+          'type': 'button',
+          'label': 'Cash',
+          'variant': 'outlined',
+          'onTap': {
+            'type': 'tool',
+            'tool': 'payment.charge',
+            'params': {'method': 'cash'},
+          },
+        },
+      },
+      {
+        'type': 'expanded',
+        'child': {
+          'type': 'button',
+          'label': 'Split',
+          'variant': 'outlined',
+          'onTap': {
+            'type': 'tool',
+            'tool': 'payment.charge',
+            'params': {'method': 'split'},
+          },
+        },
+      },
+    ],
+  },
+  // The terminal's own account of itself. Every line here came
+  // back over the adapter link; none of it is this screen's
+  // opinion of what probably happened.
+  {
+    'type': 'container',
+    'padding': {'all': 16},
+    'decoration': {
+      'color': _surface,
+      'borderRadius': 12,
+      'border': {'color': _hair, 'width': 1},
+    },
+    'child': {
+      'type': 'linear',
+      'direction': 'vertical',
+      'gap': 10,
+      'children': [
+        {
+          'type': 'linear',
+          'direction': 'horizontal',
+          'crossAxisAlignment': 'center',
+          'children': [
+            {
+              'type': 'text',
+              'content': 'TERMINAL',
+              'style': {'fontSize': 11, 'color': _muted, 'letterSpacing': 1.6},
+            },
+            {'type': 'spacer'},
+            {
+              'type': 'text',
+              'content': '{{terminal}}',
+              'style': {'fontSize': 13, 'color': _ink},
+            },
+          ],
+        },
+        {
+          'type': 'linear',
+          'direction': 'horizontal',
+          'crossAxisAlignment': 'center',
+          'children': [
+            {
+              'type': 'text',
+              'content': 'Last approval',
+              'style': {'fontSize': 12, 'color': _muted},
+            },
+            {'type': 'spacer'},
+            {
+              'type': 'text',
+              'content': '{{lastApproval}}',
+              'style': {'fontSize': 13, 'fontFamily': _mono, 'color': _ink},
+            },
+          ],
+        },
+        {
+          'type': 'linear',
+          'direction': 'horizontal',
+          'crossAxisAlignment': 'center',
+          'children': [
+            {
+              'type': 'text',
+              'content': 'Tendered as',
+              'style': {'fontSize': 12, 'color': _muted},
+            },
+            {'type': 'spacer'},
+            {
+              'type': 'text',
+              'content': '{{lastMethod}}',
+              'style': {'fontSize': 13, 'color': _ink},
+            },
+          ],
+        },
+        {
+          'type': 'linear',
+          'direction': 'horizontal',
+          'crossAxisAlignment': 'center',
+          'children': [
+            {
+              'type': 'text',
+              'content': 'Round trip',
+              'style': {'fontSize': 12, 'color': _muted},
+            },
+            {'type': 'spacer'},
+            {
+              'type': 'text',
+              'content': '{{lastRoundTripLabel}}',
+              'style': {'fontSize': 13, 'fontFamily': _mono, 'color': _muted},
+            },
+          ],
+        },
+      ],
+    },
+  },
+  // The day so far. A till that shows only the ticket in front of
+  // it is a demo; the person standing at one is also answering
+  // "how are we doing today", and the shop already knows —
+  // takings, tickets closed, average ticket, all totalled by the
+  // server that took them.
+  {
+    'type': 'container',
+    'padding': {'all': 16},
+    'decoration': {
+      'color': _surface,
+      'borderRadius': 12,
+      'border': {'color': _hair, 'width': 1},
+    },
+    'child': {
+      'type': 'linear',
+      'direction': 'vertical',
+      'gap': 10,
+      'children': [
+        {
+          'type': 'text',
+          'content': 'TODAY',
+          'style': {'fontSize': 11, 'color': _muted, 'letterSpacing': 1.6},
+        },
+        {
+          'type': 'linear',
+          'direction': 'horizontal',
+          'crossAxisAlignment': 'center',
+          'children': [
+            {
+              'type': 'text',
+              'content': 'Takings',
+              'style': {'fontSize': 12, 'color': _muted},
+            },
+            {'type': 'spacer'},
+            {
+              'type': 'text',
+              'content': '{{salesTotalLabel}}',
+              'style': {'fontSize': 16, 'fontFamily': _mono, 'color': _ink},
+            },
+          ],
+        },
+        {
+          'type': 'linear',
+          'direction': 'horizontal',
+          'crossAxisAlignment': 'center',
+          'children': [
+            {
+              'type': 'text',
+              'content': 'Tickets closed',
+              'style': {'fontSize': 12, 'color': _muted},
+            },
+            {'type': 'spacer'},
+            {
+              'type': 'text',
+              'content': '{{ticketsClosed}}',
+              'style': {'fontSize': 13, 'fontFamily': _mono, 'color': _ink},
+            },
+          ],
+        },
+        {
+          'type': 'linear',
+          'direction': 'horizontal',
+          'crossAxisAlignment': 'center',
+          'children': [
+            {
+              'type': 'text',
+              'content': 'Average ticket',
+              'style': {'fontSize': 12, 'color': _muted},
+            },
+            {'type': 'spacer'},
+            {
+              'type': 'text',
+              'content': '{{avgTicketLabel}}',
+              'style': {'fontSize': 13, 'fontFamily': _mono, 'color': _muted},
+            },
+          ],
+        },
+      ],
+    },
+  },
+];
+
+const List<Map<String, dynamic>> _posTenderFoot = [
+  {
+    'type': 'text',
+    'content': '{{notice}}',
+    'style': {'fontSize': 13, 'color': _warn},
+  },
+  {
+    'type': 'button',
+    'label': 'Terminal status',
+    'variant': 'text',
+    'onTap': {'type': 'tool', 'tool': 'terminal.check', 'params': {}},
+  },
+  {
+    'type': 'text',
+    'content': 'Card data and approval stay inside the terminal.',
+    'style': {'fontSize': 11, 'color': _muted},
+  },
+];
+
+const Map<String, dynamic> _posWide = {
+  'type': 'container',
+  'decoration': {'color': _canvas},
+  'child': {
+    'type': 'linear',
+    'direction': 'horizontal',
+    'children': [
+      // Left — the open ticket.
+      {
+        'type': 'expanded',
+        'flex': 3,
+        'child': {
+          'type': 'container',
+          'decoration': {'color': _surface},
+          'padding': {'all': 22},
+          'child': {
+            'type': 'linear',
+            'direction': 'vertical',
+            'gap': 14,
+            'children': [
+              _posTicketHead,
+              {'type': 'expanded', 'child': _posTicketLines},
+              _posTicketTotal,
+            ],
+          },
+        },
+      },
+      {
+        'type': 'expanded',
+        'flex': 2,
+        'child': {
+          'type': 'container',
+          'padding': {'all': 22},
+          'child': {
+            'type': 'linear',
+            'direction': 'vertical',
+            'gap': 14,
+            'children': [
+              ..._posTenderCards,
+              {'type': 'spacer'},
+              ..._posTenderFoot,
+            ],
+          },
+        },
+      },
+    ],
+  },
+};
+
+const Map<String, dynamic> _posCompact = {
+  'type': 'container',
+  'decoration': {'color': _canvas},
+  'child': {
+    'type': 'scrollView',
+    'padding': {'all': 16},
+    'children': [
+      {
+        'type': 'linear',
+        'direction': 'vertical',
+        'crossAxisAlignment': 'stretch',
+        'gap': 14,
+        'children': [
+          {
+            'type': 'container',
+            'decoration': {
+              'color': _surface,
+              'borderRadius': 14,
+              'border': {'color': _hair, 'width': 1},
+            },
+            'padding': {'all': 18},
+            'child': {
+              'type': 'linear',
+              'direction': 'vertical',
+              'gap': 14,
+              'children': [_posTicketHead, _posTicketLines, _posTicketTotal],
+            },
+          },
+          ..._posTenderCards,
+          ..._posTenderFoot,
+        ],
+      },
+    ],
+  },
+};
+
+const Map<String, dynamic> posDefinition = {
+  'type': 'page',
+  'metadata': {'title': 'Counter POS'},
+  // Spec §1.5.3 — top-level hook, not wrapped in `lifecycle`.
+  'onInit': {'type': 'tool', 'tool': 'store.sync', 'params': {}},
+  'state': {'initial': _initialState},
+  'content': {
+    'type': 'mediaQuery',
+    'condition': {'minWidth': 840},
+    'then': _posWide,
+    'else': _posCompact,
+  },
+};
+
 // ---------------------------------------------------------------------------
 // KDS — the kitchen screen, read from two metres away. No prices: the cook is
 // not selling anything.
+// The kitchen band's two halves: where this is, and how the queue stands.
+const List<Map<String, dynamic>> _kdsBandWhere = [
+  {
+    'type': 'text',
+    'content': 'KITCHEN',
+    'style': {'fontSize': 13, 'color': _muted, 'letterSpacing': 2.0},
+  },
+  {
+    'type': 'container',
+    'padding': {'left': 14},
+    'child': {
+      'type': 'text',
+      'content': '{{storeName}}',
+      'style': {'fontSize': 13, 'color': _muted},
+    },
+  },
+];
+
+const List<Map<String, dynamic>> _kdsBandQueue = [
+  {
+    'type': 'text',
+    'content': 'OLDEST',
+    'style': {'fontSize': 11, 'color': _muted, 'letterSpacing': 1.6},
+  },
+  {
+    'type': 'container',
+    'padding': {'left': 8, 'right': 22},
+    'child': {
+      'type': 'text',
+      'content': '{{oldestWait}}',
+      'style': {'fontSize': 20, 'fontFamily': _mono, 'color': _ink},
+    },
+  },
+  {
+    'type': 'text',
+    'content': '{{queueCount}} to make',
+    'style': {'fontSize': 20, 'fontFamily': _mono, 'color': _ink},
+  },
+];
+
 // ---------------------------------------------------------------------------
 const Map<String, dynamic> kdsDefinition = {
   'type': 'page',
@@ -922,61 +1080,39 @@ const Map<String, dynamic> kdsDefinition = {
         // The band a cook checks without stopping: how many are on, and how
         // long the one at the front has been waiting.
         {
-          'type': 'linear',
-          'direction': 'horizontal',
-          'crossAxisAlignment': 'center',
-          'children': [
-            {
-              'type': 'text',
-              'content': 'KITCHEN',
-              'style': {
-                'fontSize': 13,
-                'color': _muted,
-                'letterSpacing': 2.0
+          'type': 'mediaQuery',
+          'condition': {'minWidth': 600},
+          'then': {
+            'type': 'linear',
+            'direction': 'horizontal',
+            'crossAxisAlignment': 'center',
+            'children': [
+              ..._kdsBandWhere,
+              {'type': 'spacer'},
+              ..._kdsBandQueue
+            ],
+          },
+          // A phone: the queue figures go under the place name.
+          'else': {
+            'type': 'linear',
+            'direction': 'vertical',
+            'crossAxisAlignment': 'start',
+            'gap': 6,
+            'children': [
+              {
+                'type': 'linear',
+                'direction': 'horizontal',
+                'crossAxisAlignment': 'center',
+                'children': _kdsBandWhere
               },
-            },
-            {
-              'type': 'container',
-              'padding': {'left': 14},
-              'child': {
-                'type': 'text',
-                'content': '{{storeName}}',
-                'style': {'fontSize': 13, 'color': _muted},
+              {
+                'type': 'linear',
+                'direction': 'horizontal',
+                'crossAxisAlignment': 'center',
+                'children': _kdsBandQueue
               },
-            },
-            {'type': 'spacer'},
-            {
-              'type': 'text',
-              'content': 'OLDEST',
-              'style': {
-                'fontSize': 11,
-                'color': _muted,
-                'letterSpacing': 1.6
-              },
-            },
-            {
-              'type': 'container',
-              'padding': {'left': 8, 'right': 22},
-              'child': {
-                'type': 'text',
-                'content': '{{oldestWait}}',
-                'style': {
-                  'fontSize': 20,
-                  'fontFamily': _mono,
-                  'color': _ink
-                },
-              },
-            },
-            {
-              'type': 'text',
-              'content': '{{queueCount}} to make',
-              'style': {
-                'fontSize': 20,
-                'fontFamily': _mono,
-                'color': _ink
-              },
-            },
-          ],
+            ],
+          },
         },
         // Tickets as cards, two across. A row of text is a list to be scanned;
         // a card is a thing to be picked up, which is what a cook does with
@@ -985,110 +1121,31 @@ const Map<String, dynamic> kdsDefinition = {
         {
           'type': 'expanded',
           'child': {
-            'type': 'grid',
-            'items': '{{queue}}',
-            'columns': 2,
-            'rowGap': 12,
-            'columnGap': 12,
-            // Cell is about 560 wide on this wall display; the card needs
-            // ~120 tall for a 30pt item name over a bump button.
-            'itemAspectRatio': 4.6,
-            'emptyMessage': 'All clear',
-            'itemTemplate': {
-              'type': 'container',
-              'decoration': {
-                'color': _surface,
-                'borderRadius': 12,
-                'border': {'color': _hair, 'width': 1},
-              },
-              'child': {
-                'type': 'linear',
-                'direction': 'horizontal',
-                'crossAxisAlignment': 'stretch',
-                'children': [
-                  {
-                    'type': 'box',
-                    'width': 8,
-                    'decoration': {'color': '{{item.tone}}'},
-                  },
-                  {
-                    'type': 'expanded',
-                    'child': {
-                      'type': 'box',
-                      'padding': {
-                        'left': 16,
-                        'right': 14,
-                        'top': 14,
-                        'bottom': 14
-                      },
-                      'child': {
-                        'type': 'linear',
-                        'direction': 'vertical',
-                        'gap': 6,
-                        'children': [
-                          {
-                            'type': 'linear',
-                            'direction': 'horizontal',
-                            'crossAxisAlignment': 'center',
-                            'children': [
-                              {
-                                'type': 'text',
-                                'content': '#{{item.id}}',
-                                'style': {
-                                  'fontSize': 14,
-                                  'fontFamily': _mono,
-                                  'color': _muted
-                                },
-                              },
-                              {'type': 'spacer'},
-                              {
-                                'type': 'text',
-                                'content': '{{item.waited}}',
-                                'style': {
-                                  'fontSize': 16,
-                                  'fontFamily': _mono,
-                                  'color': '{{item.tone}}'
-                                },
-                              },
-                            ],
-                          },
-                          {
-                            'type': 'linear',
-                            'direction': 'horizontal',
-                            'crossAxisAlignment': 'center',
-                            'children': [
-                              {
-                                'type': 'expanded',
-                                'child': {
-                                  'type': 'text',
-                                  'content': '{{item.item}}',
-                                  'style': {
-                                    'fontSize': 26,
-                                    'fontWeight': 'bold',
-                                    'color': _ink
-                                  },
-                                },
-                              },
-                              {
-                                'type': 'button',
-                                'label': 'Done',
-                                'variant': 'filled',
-                                // The cook bumps the ticket they finished, so
-                                // the card carries its own id.
-                                'onTap': {
-                                  'type': 'tool',
-                                  'tool': 'kitchen.done',
-                                  'params': {'id': '{{item.id}}'},
-                                },
-                              },
-                            ],
-                          },
-                        ],
-                      },
-                    },
-                  },
-                ],
-              },
+            'type': 'mediaQuery',
+            'condition': {'minWidth': 600},
+            'then': {
+              'type': 'grid',
+              'items': '{{queue}}',
+              'columns': 2,
+              'rowGap': 12,
+              'columnGap': 12,
+              // Cell is about 560 wide on this wall display; the card needs
+              // ~120 tall for a 30pt item name over a bump button.
+              'itemAspectRatio': 4.6,
+              'emptyMessage': 'All clear',
+              'itemTemplate': _ticketCard,
+            },
+            // A phone: one ticket across, about 360 wide, so the same
+            // ~120 height needs a squarer cell.
+            'else': {
+              'type': 'grid',
+              'items': '{{queue}}',
+              'columns': 1,
+              'rowGap': 12,
+              'columnGap': 12,
+              'itemAspectRatio': 3.0,
+              'emptyMessage': 'All clear',
+              'itemTemplate': _ticketCard,
             },
           },
         },
