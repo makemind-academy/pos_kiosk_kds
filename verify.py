@@ -34,7 +34,7 @@ with Server(["dart", "run", "bin/server.dart"], cwd=SERVER) as s:
     print(f"   authorize round trip, 5 runs: min={samples[0]} median={samples[2]} max={samples[4]} ms  {samples}")
 
 ap = AppPlayer()
-ap.register_server("com.makemind.sample.pos", "Mill Lane Coffee", cwd=SERVER)
+ap.register_server("com.makemind.sample.pos", "Mill Lane Coffee", server_dir=SERVER)
 ap.restart()
 ap.open_server("com.makemind.sample.pos")
 ap.wait_text("Add")

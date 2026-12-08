@@ -77,10 +77,10 @@ packages:
     dependency: "direct main"
     description:
       name: mcp_server
-      sha256: "4c0e2a09882cd50f70e6cd500ea6669c4f7479b74fc85e248f24e70b70269f67"
+      sha256: d1facf66c6f5ab9072d5e94b6b70fac45f940f048462d57a45f0057a6d230950
       url: "https://pub.dev"
     source: hosted
-    version: "2.1.1"
+    version: "3.0.0"
   meta:
     dependency: transitive
     description:

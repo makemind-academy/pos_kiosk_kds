@@ -64,7 +64,7 @@ void main(List<String> args) async {
 
   const config = McpServerConfig(
     name: 'Store Server',
-    version: '1.0.0',
+    version: '1.0.1',
     capabilities: ServerCapabilities(
       tools: ToolsCapability(listChanged: true),
       resources: ResourcesCapability(listChanged: true),
@@ -80,7 +80,10 @@ void main(List<String> args) async {
   final imagePort = await _serveMenuImages(bundleRoot);
   StoreServer(server, terminal, imagePort).register();
 
-  await Completer<void>().future;
+  // A stdio server lives as long as its client: when the client closes
+  // the connection, the process ends with it.
+  await transport.onClose;
+  exit(0);
 }
 
 class StoreServer {
